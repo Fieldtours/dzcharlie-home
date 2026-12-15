@@ -52,6 +52,9 @@ table.ag th{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--m
 table.ag th:first-child,table.ag td:first-child{text-align:left}
 table.ag td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--paper2);font-family:var(--mono)}
 table.ag td:first-child{font-family:var(--body)}
+.ask{background:#fff;border:1px solid var(--paper2);border-radius:10px;padding:16px}
+.ask input{width:100%;font-family:var(--mono);font-size:16px;padding:10px;border:2px solid var(--olive);border-radius:6px;margin:8px 0}
+.ask button{font-family:var(--mono);font-size:15px;padding:8px 14px;border:0;background:var(--olive);color:var(--paper);border-radius:6px;cursor:pointer}
 .small{font-size:13px;color:var(--muted);margin:10px 0 0}
 @media (max-width:640px){.apps{grid-template-columns:1fr 1fr 1fr}.apps span{font-size:11px}}
 @media (max-width:640px){.grid{grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}.big div:first-child{grid-column:1/-1}}
@@ -60,9 +63,9 @@ table.ag td:first-child{font-family:var(--body)}
 <body>
 <header><div class="in"><a href="/">DZ CHARLIE</a><h1>Real visitors</h1></div></header>
 <main>
-<p class="note">Counts real people only. Search-engine robots are left out, and so are your own visits: for DZ Charlie on any device where you've opened this page, for PakMondo on any device where you've opened pakmondo.com/?me=1 once. A person is counted once per day.</p>
+<p class="note">Counts real people only. Search-engine robots are left out, and so are your own visits: for DZ Charlie on any device where you've opened this page, for PakMondo on any device where you've opened pakmondo.com/?me=1 once, and for JC Stewart on any device where you've opened jcstewart.com/?me=1 once. A person is counted once per day.</p>
 <div class="tabs" role="group" aria-label="Website" id="sites">
-  <button data-s="dzcharlie" aria-pressed="true">DZ Charlie</button><button data-s="pakmondo">PakMondo</button>
+  <button data-s="dzcharlie" aria-pressed="true">DZ Charlie</button><button data-s="pakmondo">PakMondo</button><button data-s="jcstewart">JC Stewart</button>
 </div>
 <div class="tabs" role="group" aria-label="Period" id="periods">
   <button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90">90 days</button><button data-d="365">1 year</button>
@@ -73,6 +76,10 @@ table.ag td:first-child{font-family:var(--body)}
 /* Opening this page marks this device as yours, so your own visits are not counted. */
 try{localStorage.setItem('dz_me','1')}catch(e){}
 var KEY=(location.hash||'').slice(1),SITE='dzcharlie',DAYS=30,URL_='https://yltrecaajqaioduovlio.supabase.co/rest/v1/rpc/visitor_stats_site',PK='sb_publishable_m7a_N2Q1OHS0zqcu4QDHXg_2iA6ZIBd';
+var JCS={url:'https://fkedyzlhbzgoxuouzwpa.supabase.co/rest/v1/rpc/visitor_stats',pk:'sb_publishable_aUdnhZNZt8SXj2NgkjrK_Q_s23DlTPZ'};
+function jcsKey(){try{return localStorage.getItem('jcs_stats_key')||''}catch(e){return ''}}
+function askJcs(msg){document.getElementById('out').innerHTML='<div class="ask"><h2>JC Stewart photography</h2><p class="note" style="margin:0">'+(msg||'Your photography site keeps its numbers separately, with its own private code. Paste that code (or your full jcstewart.com/stats link) once; this device will remember it.')+'</p><input id="jcsk" autocomplete="off" aria-label="Photography stats code"><button id="jcsok">Show numbers</button></div>';
+  document.getElementById('jcsok').addEventListener('click',function(){var v=document.getElementById('jcsk').value.trim();if(v.indexOf('#')>=0)v=v.split('#').pop();if(!v)return;try{localStorage.setItem('jcs_stats_key',v)}catch(e){}load(DAYS)})}
 var names;try{names=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
 function country(c){if(!c||c==='?'||c==='XX'||c==='T1')return 'Unknown';try{return names?names.of(c):c}catch(e){return c}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -82,6 +89,11 @@ function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'
 function load(days){DAYS=days;
   document.querySelectorAll('#periods button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.d===days))});
   document.querySelectorAll('#sites button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===SITE))});
+  if(SITE==='jcstewart'){var k=jcsKey();if(!k){askJcs();return}
+    document.getElementById('out').innerHTML='<p class="empty">Loading…</p>';
+    fetch(JCS.url,{method:'POST',headers:{apikey:JCS.pk,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_days:days})})
+    .then(function(r){if(r.status===400){try{localStorage.removeItem('jcs_stats_key')}catch(e){}askJcs('That code was not accepted. Paste your photography stats code again.');return null}if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(function(s){if(s)draw(s,days)}).catch(function(){document.getElementById('out').innerHTML='<div class="err">Could not load the photography numbers. Check you are online.</div>'});return}
   fetch(URL_,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY,p_site:SITE,p_days:days})})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(s){draw(s,days)})
   .catch(function(){document.getElementById('out').innerHTML='<div class="err">Could not load the numbers. Check you opened the full private link (it ends with # and a code), and that you are online.</div>'})}
@@ -94,6 +106,7 @@ function appsBox(s){
    +(s.top_pdfs&&s.top_pdfs.length?'<h2 style="margin-top:16px;font-size:17px">Which PDFs</h2>'+bars(s.top_pdfs,function(x){return (x.file||'?').replace(/\.pdf$/i,'').replace(/[-_]/g,' ')},'downloads'):'')
    +'<p class="small">"Installed" is reported by Android phones and computers. iPhones never report an install, so iPhone users show up under "Home screen" once they open the guide from its icon. Each person is counted once a day. Counting began in October 2026.</p></section>'}
 function draw(s,days){
+  s.by_guide=s.by_guide||[];s.by_country=s.by_country||[];s.by_source=s.by_source||[];s.by_device=s.by_device||[];
   var byDay={};s.by_day.forEach(function(x){byDay[x.day]=x});
   var list=[],end=new Date(),start=new Date(s.since+'T12:00:00');
   for(var d=new Date(start);d<=end;d.setDate(d.getDate()+1)){var k=d.toISOString().slice(0,10);list.push({day:k,visitors:(byDay[k]||{}).visitors||0})}
@@ -103,11 +116,11 @@ function draw(s,days){
    '<div class="big"><div><b>'+(days===1?s.today:s.by_day.reduce(function(a,x){return a+x.visitors},0))+'</b><span>'+(days===1?'people today':'visits by real people')+'</span></div><div><b>'+s.today+'</b><span>people today</span></div><div><b>'+s.pageviews+'</b><span>pages looked at</span></div></div>'
    +(SITE==='dzcharlie'?appsBox(s):'')
    +dayChart
-   +'<div class="grid"><section><h2>'+(SITE==='pakmondo'?'App or demo':'Which guide')+'</h2><p>People who opened each part.</p>'+bars(s.by_guide,function(x){return x.guide},'visitors')+'</section>'
+   +'<div class="grid"><section><h2>'+(SITE==='pakmondo'?'App or demo':SITE==='jcstewart'?'Which part':'Which guide')+'</h2><p>People who opened each part.</p>'+bars(s.by_guide,function(x){return x.guide},'visitors')+'</section>'
    +'<section><h2>Where from</h2><p>Country of the visitor.</p>'+bars(s.by_country,function(x){return country(x.country)},'visitors')+'</section>'
    +'<section><h2>How they found you</h2><p>The site they came from.</p>'+bars(s.by_source,function(x){return x.source},'visitors')+'</section>'
    +'<section><h2>Device</h2><p>What they used.</p>'+bars(s.by_device,function(x){var p=x.device.split('-');return p[0].charAt(0).toUpperCase()+p[0].slice(1)+(p[1]?' (installed app)':'')},'visitors')+'</section></div>'
-   +'<section><h2>Most-viewed pages</h2><p>Every time a page was opened.</p>'+bars(s.top_pages,function(x){return x.path==='/'?'Home page':x.path},'views')+'</section>';
+   +'<section><h2>Most-viewed pages</h2><p>Every time a page was opened.</p>'+bars(s.top_pages||[],function(x){return x.path==='/'?'Home page':x.path},'views')+'</section>';
   document.querySelectorAll('.days div').forEach(function(el){function show(){document.getElementById('tip').textContent=el.dataset.t}el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',show)});
 }
 document.querySelectorAll('#periods button').forEach(function(b){b.addEventListener('click',function(){load(+b.dataset.d)})});
