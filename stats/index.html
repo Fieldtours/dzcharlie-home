@@ -63,7 +63,7 @@ table.ag td:first-child{font-family:var(--body)}
 <body>
 <header><div class="in"><a href="/">DZ CHARLIE</a><h1>Real visitors</h1></div></header>
 <main>
-<p class="note">Counts real people only. Search-engine robots are left out, and so are your own visits: for DZ Charlie on any device where you've opened this page, for PakMondo on any device where you've opened pakmondo.com/?me=1 once, and for JC Stewart on any device where you've opened jcstewart.com/?me=1 once. A person is counted once per day.</p>
+<p class="note">Counts likely real people. Search-engine robots are left out, probable robots are shown separately for DZ Charlie, and your own visits are not counted: for DZ Charlie on any device where you've opened this page, for PakMondo on any device where you've opened pakmondo.com/?me=1 once, and for JC Stewart on any device where you've opened jcstewart.com/?me=1 once. A person is counted once per day.</p>
 <div class="tabs" role="group" aria-label="Website" id="sites">
   <button data-s="dzcharlie" aria-pressed="true">DZ Charlie</button><button data-s="pakmondo">PakMondo</button><button data-s="jcstewart">JC Stewart</button>
 </div>
@@ -106,6 +106,10 @@ function appsBox(s){
    +(s.top_pdfs&&s.top_pdfs.length?'<h2 style="margin-top:16px;font-size:17px">Which PDFs</h2>'+bars(s.top_pdfs,function(x){return (x.file||'?').replace(/\.pdf$/i,'').replace(/[-_]/g,' ')},'downloads'):'')
    +'<p class="small">"Installed" is reported by Android phones and computers. iPhones never report an install, so iPhone users show up under "Home screen" once they open the guide from its icon. Each person is counted once a day. Counting began in October 2026.</p></section>'}
 var AI={'chatgpt.com':'ChatGPT','chat.openai.com':'ChatGPT','perplexity.ai':'Perplexity','copilot.microsoft.com':'Microsoft Copilot','gemini.google.com':'Google Gemini','claude.ai':'Claude'};
+function botBox(s){if(s.robots==null)return '';
+  var l=(s.robots_by_day||[]).slice().reverse().slice(0,10);
+  return '<section><h2>Probable robots</h2><p>Kept apart from every other number on this page.</p><div class="apps"><div><b>'+s.robots+'</b><span>in this period</span></div><div><b>'+(s.robots_today||0)+'</b><span>today</span></div></div>'+(l.length?bars(l,function(x){return fmt(x.day)},'visitors'):'')
+   +'<p class="small">These arrive in crowds: on a computer, with no sign of where they came from, opening one site page and leaving. A day needs at least 10 of them before any are moved here, so this is a good estimate, not an exact count.</p></section>'}
 function aiBox(s){var t={},n=0;(s.by_source||[]).forEach(function(x){var k=AI[x.source];if(k){t[k]=(t[k]||0)+x.visitors;n+=x.visitors}});
   var l=Object.keys(t).map(function(k){return{k:k,v:t[k]}}).sort(function(a,b){return b.v-a.v});
   return '<section><h2>From ChatGPT &amp; other AI</h2><p>People who clicked through to you from an AI answer.</p><div class="apps"><div><b>'+n+'</b><span>people from AI</span></div></div>'+(l.length?bars(l,function(x){return x.k},'v'):'')+'</section>'}
@@ -117,9 +121,9 @@ function draw(s,days){
   var mx=Math.max.apply(null,list.map(function(x){return x.visitors}))||1;
   var dayChart=days>1?'<section><h2>People per day</h2><p>Tap or hover a bar to see the day.</p><div class="days">'+list.map(function(x){return '<div tabindex="0" title="'+fmt(x.day)+': '+x.visitors+'" data-t="'+fmt(x.day)+': '+x.visitors+' people" style="height:'+(100*x.visitors/mx)+'%"></div>'}).join('')+'</div><div class="axis"><span>'+fmt(list[0].day)+'</span><span>'+fmt(list[list.length-1].day)+'</span></div><div class="tip" id="tip"></div></section>':'';
   document.getElementById('out').innerHTML=
-   '<div class="big"><div><b>'+(days===1?s.today:s.by_day.reduce(function(a,x){return a+x.visitors},0))+'</b><span>'+(days===1?'people today':'visits by real people')+'</span></div><div><b>'+s.today+'</b><span>people today</span></div><div><b>'+s.pageviews+'</b><span>pages looked at</span></div></div>'
+   '<div class="big"><div><b>'+(days===1?s.today:s.by_day.reduce(function(a,x){return a+x.visitors},0))+'</b><span>'+(days===1?'likely real people today':'likely real people')+'</span></div><div><b>'+s.today+'</b><span>people today</span></div><div><b>'+s.pageviews+'</b><span>pages looked at</span></div></div>'
    +(SITE==='dzcharlie'?appsBox(s):'')
-   +(SITE==='dzcharlie'?aiBox(s):'')
+   +(SITE==='dzcharlie'?aiBox(s)+botBox(s):'')
    +dayChart
    +'<div class="grid"><section><h2>'+(SITE==='pakmondo'?'App or demo':SITE==='jcstewart'?'Which part':'Which guide')+'</h2><p>People who opened each part.</p>'+bars(s.by_guide,function(x){return x.guide},'visitors')+'</section>'
    +'<section><h2>Where from</h2><p>Country of the visitor.</p>'+bars(s.by_country,function(x){return country(x.country)},'visitors')+'</section>'
