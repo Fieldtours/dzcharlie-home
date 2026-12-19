@@ -69,7 +69,7 @@ footer{background:var(--night);color:#cfc6a8;font-family:var(--mono);font-size:1
 (function(){try{var q=location.search,s=window.localStorage;if(/[?&]me=1/.test(q))s.setItem('dz_me','1');if(/[?&]me=0/.test(q))s.removeItem('dz_me');if(s.getItem('dz_me'))return}catch(e){}
 if(navigator.webdriver||!/(^|\.)dzcharlie\.com$|\.netlify\.app$/.test(location.hostname))return;
 var p=location.pathname,u=navigator.userAgent,w=Math.min(screen.width,screen.height),d=/Mobi|Android|iPhone/i.test(u)?(w>=600?'tablet':'phone'):(/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'tablet':'computer');
-try{fetch('https://yltrecaajqaioduovlio.supabase.co/rest/v1/rpc/record_visit',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_m7a_N2Q1OHS0zqcu4QDHXg_2iA6ZIBd','Content-Type':'application/json'},body:JSON.stringify({p_path:p,p_ref:document.referrer||null,p_device:d})}).catch(function(){})}catch(e){}})();
+try{fetch('https://yltrecaajqaioduovlio.supabase.co/rest/v1/rpc/record_visit',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_m7a_N2Q1OHS0zqcu4QDHXg_2iA6ZIBd','Content-Type':'application/json'},body:JSON.stringify({p_path:p,p_ref:(function(){var m=/[?&]utm_source=([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:&|$)/i.exec(location.search);return document.referrer||(m?'https://'+m[1]:null)})(),p_device:d})}).catch(function(){})}catch(e){}})();
 </script>
 </body>
 </html>
