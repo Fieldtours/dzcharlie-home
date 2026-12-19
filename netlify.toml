@@ -1,0 +1,4 @@
+# Keep page links exactly as written (…/carentan.html) so they match the
+# sitemap and canonical addresses that search engines are given.
+[build.processing.html]
+  pretty_urls = false
